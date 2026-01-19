@@ -2,12 +2,12 @@
 <html lang="no">
 <head>
 <meta charset="UTF-8">
-<title>Film-gjetter (IMDb)</title>
+<title>🎬 Film-Akinator</title>
 
 <style>
 body {
     font-family: Arial, sans-serif;
-    background: #0b132b;
+    background: radial-gradient(circle at top, #1c2541, #0b132b);
     color: white;
     display: flex;
     justify-content: center;
@@ -17,16 +17,25 @@ body {
 .app {
     background: #1c2541;
     padding: 30px;
-    border-radius: 14px;
-    width: 420px;
+    border-radius: 16px;
+    width: 460px;
     text-align: center;
+    box-shadow: 0 0 25px rgba(0,0,0,0.5);
+}
+h1 {
+    margin-bottom: 10px;
+}
+#progress {
+    font-size: 14px;
+    opacity: 0.7;
+    margin-bottom: 15px;
 }
 button {
     width: 100%;
     margin: 6px 0;
-    padding: 12px;
+    padding: 14px;
     font-size: 16px;
-    border-radius: 8px;
+    border-radius: 10px;
     border: none;
     cursor: pointer;
 }
@@ -34,69 +43,55 @@ button {
 .no { background: #e74c3c; }
 .maybe { background: #f1c40f; color: #000; }
 .unknown { background: #3498db; }
-.restart { background: #9b59b6; margin-top: 15px; }
+.restart {
+    background: #9b59b6;
+    margin-top: 15px;
+}
 </style>
 </head>
 
 <body>
 
 <div class="app">
-    <h1>🎬 Gjett Filmen</h1>
+    <h1>🔮 Film-Akinator</h1>
+    <div id="progress"></div>
     <p id="question"></p>
 
     <div id="buttons">
         <button class="yes" onclick="answer('ja')">Ja</button>
         <button class="no" onclick="answer('nei')">Nei</button>
-        <button class="unknown" onclick="answer('vetikke')">Vet ikke</button>
         <button class="maybe" onclick="answer('kanskje')">Kanskje</button>
+        <button class="unknown" onclick="answer('vetikke')">Vet ikke</button>
     </div>
 </div>
 
 <script>
 // =====================
-// EKTE KJENTE IMDB-FILMER
+// FILMER + TAGGER
 // =====================
 const movies = [
-    { title: "The Shawshank Redemption", tags: ["drama","feelgood","90s"] },
-    { title: "The Godfather", tags: ["drama","krim","70s"] },
-    { title: "The Dark Knight", tags: ["action","superhelt","mørk"] },
-    { title: "Pulp Fiction", tags: ["krim","drama","90s"] },
-    { title: "Forrest Gump", tags: ["drama","feelgood","90s"] },
-    { title: "Inception", tags: ["sci-fi","action","moderne"] },
-    { title: "Fight Club", tags: ["drama","mørk","90s"] },
-    { title: "The Matrix", tags: ["sci-fi","action","90s"] },
-    { title: "Interstellar", tags: ["sci-fi","rom","drama"] },
-    { title: "The Lord of the Rings: The Fellowship of the Ring", tags: ["fantasy","eventyr"] },
-    { title: "The Lord of the Rings: The Return of the King", tags: ["fantasy","eventyr"] },
-    { title: "Star Wars: A New Hope", tags: ["sci-fi","eventyr","70s"] },
-    { title: "Star Wars: The Empire Strikes Back", tags: ["sci-fi","eventyr"] },
+    { title: "The Shawshank Redemption", tags: ["drama","feelgood","klassiker","90s","voksen"] },
+    { title: "The Godfather", tags: ["drama","krim","klassiker","70s","voksen"] },
+    { title: "The Dark Knight", tags: ["action","superhelt","mørk","krim"] },
+    { title: "Pulp Fiction", tags: ["krim","drama","90s","voksen"] },
+    { title: "Forrest Gump", tags: ["drama","feelgood","90s","klassiker"] },
+    { title: "Inception", tags: ["sci-fi","action","mysterie","moderne"] },
+    { title: "Fight Club", tags: ["drama","mørk","90s","voksen"] },
+    { title: "The Matrix", tags: ["sci-fi","action","90s","klassiker"] },
+    { title: "Interstellar", tags: ["sci-fi","rom","drama","moderne"] },
+    { title: "The Lord of the Rings", tags: ["fantasy","eventyr","klassiker"] },
+    { title: "Star Wars", tags: ["sci-fi","eventyr","klassiker","rom"] },
     { title: "Gladiator", tags: ["action","historisk","drama"] },
     { title: "Titanic", tags: ["romantikk","drama","90s"] },
-    { title: "Saving Private Ryan", tags: ["krig","drama","90s"] },
-    { title: "Jurassic Park", tags: ["action","sci-fi","90s"] },
-    { title: "The Lion King", tags: ["animasjon","familie","drama"] },
+    { title: "Jurassic Park", tags: ["action","sci-fi","90s","klassiker"] },
+    { title: "The Lion King", tags: ["animasjon","familie","klassiker","feelgood"] },
     { title: "Toy Story", tags: ["animasjon","familie","komedie"] },
     { title: "Shrek", tags: ["animasjon","komedie","familie"] },
     { title: "Avengers: Endgame", tags: ["superhelt","action","moderne"] },
-    { title: "Iron Man", tags: ["superhelt","action"] },
-    { title: "Batman Begins", tags: ["superhelt","action","mørk"] },
-    { title: "Joker", tags: ["drama","mørk"] },
-    { title: "The Silence of the Lambs", tags: ["thriller","skrekk"] },
-    { title: "Se7en", tags: ["thriller","mørk"] },
-    { title: "The Green Mile", tags: ["drama","feelgood"] },
-    { title: "Parasite", tags: ["thriller","drama"] },
-    { title: "Whiplash", tags: ["drama","musikk"] },
-    { title: "The Prestige", tags: ["thriller","mysterie"] },
-    { title: "La La Land", tags: ["romantikk","musikk"] },
-    { title: "Coco", tags: ["animasjon","familie"] },
-    { title: "Up", tags: ["animasjon","feelgood"] },
-    { title: "Alien", tags: ["sci-fi","skrekk"] },
-    { title: "Blade Runner", tags: ["sci-fi","mørk"] },
-    { title: "Mad Max: Fury Road", tags: ["action","postapokalyptisk"] },
-    { title: "Django Unchained", tags: ["drama","western"] },
-    { title: "The Wolf of Wall Street", tags: ["drama","komedie"] },
-    { title: "Goodfellas", tags: ["krim","drama"] },
-    { title: "The Social Network", tags: ["drama","moderne"] }
+    { title: "Joker", tags: ["drama","mørk","psykologisk"] },
+    { title: "Parasite", tags: ["thriller","drama","samfunn"] },
+    { title: "Whiplash", tags: ["drama","musikk","voksen"] },
+    { title: "Coco", tags: ["animasjon","familie","musikk","feelgood"] }
 ];
 
 // =====================
@@ -107,18 +102,29 @@ const questions = [
     { text: "Er filmen science fiction?", tag: "sci-fi" },
     { text: "Er filmen veldig dramatisk?", tag: "drama" },
     { text: "Er filmen animert?", tag: "animasjon" },
-    { text: "Er filmen romantisk?", tag: "romantikk" },
-    { text: "Er filmen mørk i stemningen?", tag: "mørk" },
     { text: "Passer filmen for hele familien?", tag: "familie" },
-    { text: "Er filmen fra 90-tallet?", tag: "90s" },
+    { text: "Er filmen mørk i stemningen?", tag: "mørk" },
+    { text: "Er filmen romantisk?", tag: "romantikk" },
+    { text: "Er filmen en klassiker?", tag: "klassiker" },
     { text: "Handler filmen om rommet?", tag: "rom" },
-    { text: "Er filmen veldig kjent / ikonisk?", tag: "klassiker" }
+    { text: "Er filmen fantasy / eventyr?", tag: "fantasy" },
+    { text: "Er filmen mest for voksne?", tag: "voksen" },
+    { text: "Er filmen fra 90-tallet?", tag: "90s" },
+    { text: "Har filmen superhelter?", tag: "superhelt" },
+    { text: "Er filmen psykologisk?", tag: "psykologisk" },
+    { text: "Har musikk en viktig rolle?", tag: "musikk" }
 ];
 
 let scores = new Array(movies.length).fill(0);
 let currentQuestion = 0;
 
-document.getElementById("question").innerText = questions[0].text;
+updateQuestion();
+
+function updateQuestion() {
+    document.getElementById("question").innerText = questions[currentQuestion].text;
+    document.getElementById("progress").innerText =
+        `Spørsmål ${currentQuestion + 1} av ${questions.length}`;
+}
 
 function answer(choice) {
     const tag = questions[currentQuestion].tag;
@@ -127,7 +133,7 @@ function answer(choice) {
         if (movie.tags.includes(tag)) {
             if (choice === "ja") scores[i] += 2;
             if (choice === "kanskje") scores[i] += 1;
-            if (choice === "nei") scores[i] -= 1;
+            if (choice === "nei") scores[i] -= 2;
         }
     });
 
@@ -136,8 +142,7 @@ function answer(choice) {
     if (currentQuestion >= questions.length) {
         guess();
     } else {
-        document.getElementById("question").innerText =
-            questions[currentQuestion].text;
+        updateQuestion();
     }
 }
 
@@ -146,11 +151,13 @@ function guess() {
     const movie = movies[scores.indexOf(max)];
 
     document.getElementById("question").innerHTML =
-        `🎉 Jeg gjetter:<br><strong>${movie.title}</strong><br><br>
-        (${movies.length} kjente IMDb-filmer)`;
+        `🎉 Jeg gjetter filmen din er:<br><br>
+         <strong>${movie.title}</strong>`;
+
+    document.getElementById("progress").innerText = "Ferdig!";
 
     document.getElementById("buttons").innerHTML =
-        '<button class="restart" onclick="location.reload()">Spill igjen</button>';
+        `<button class="restart" onclick="location.reload()">Spill igjen</button>`;
 }
 </script>
 
