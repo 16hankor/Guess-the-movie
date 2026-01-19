@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<title>Film-gjetter (IMDb)</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0b132b;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+.app {
+    background: #1c2541;
+    padding: 30px;
+    border-radius: 14px;
+    width: 420px;
+    text-align: center;
+}
+button {
+    width: 100%;
+    margin: 6px 0;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+}
+.yes { background: #2ecc71; }
+.no { background: #e74c3c; }
+.maybe { background: #f1c40f; color: #000; }
+.unknown { background: #3498db; }
+.restart { background: #9b59b6; margin-top: 15px; }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>🎬 Gjett Filmen</h1>
+    <p id="question"></p>
+
+    <div id="buttons">
+        <button class="yes" onclick="answer('ja')">Ja</button>
+        <button class="no" onclick="answer('nei')">Nei</button>
+        <button class="unknown" onclick="answer('vetikke')">Vet ikke</button>
+        <button class="maybe" onclick="answer('kanskje')">Kanskje</button>
+    </div>
+</div>
+
+<script>
+// =====================
+// EKTE KJENTE IMDB-FILMER
+// =====================
+const movies = [
+    { title: "The Shawshank Redemption", tags: ["drama","feelgood","90s"] },
+    { title: "The Godfather", tags: ["drama","krim","70s"] },
+    { title: "The Dark Knight", tags: ["action","superhelt","mørk"] },
+    { title: "Pulp Fiction", tags: ["krim","drama","90s"] },
+    { title: "Forrest Gump", tags: ["drama","feelgood","90s"] },
+    { title: "Inception", tags: ["sci-fi","action","moderne"] },
+    { title: "Fight Club", tags: ["drama","mørk","90s"] },
+    { title: "The Matrix", tags: ["sci-fi","action","90s"] },
+    { title: "Interstellar", tags: ["sci-fi","rom","drama"] },
+    { title: "The Lord of the Rings: The Fellowship of the Ring", tags: ["fantasy","eventyr"] },
+    { title: "The Lord of the Rings: The Return of the King", tags: ["fantasy","eventyr"] },
+    { title: "Star Wars: A New Hope", tags: ["sci-fi","eventyr","70s"] },
+    { title: "Star Wars: The Empire Strikes Back", tags: ["sci-fi","eventyr"] },
+    { title: "Gladiator", tags: ["action","historisk","drama"] },
+    { title: "Titanic", tags: ["romantikk","drama","90s"] },
+    { title: "Saving Private Ryan", tags: ["krig","drama","90s"] },
+    { title: "Jurassic Park", tags: ["action","sci-fi","90s"] },
+    { title: "The Lion King", tags: ["animasjon","familie","drama"] },
+    { title: "Toy Story", tags: ["animasjon","familie","komedie"] },
+    { title: "Shrek", tags: ["animasjon","komedie","familie"] },
+    { title: "Avengers: Endgame", tags: ["superhelt","action","moderne"] },
+    { title: "Iron Man", tags: ["superhelt","action"] },
+    { title: "Batman Begins", tags: ["superhelt","action","mørk"] },
+    { title: "Joker", tags: ["drama","mørk"] },
+    { title: "The Silence of the Lambs", tags: ["thriller","skrekk"] },
+    { title: "Se7en", tags: ["thriller","mørk"] },
+    { title: "The Green Mile", tags: ["drama","feelgood"] },
+    { title: "Parasite", tags: ["thriller","drama"] },
+    { title: "Whiplash", tags: ["drama","musikk"] },
+    { title: "The Prestige", tags: ["thriller","mysterie"] },
+    { title: "La La Land", tags: ["romantikk","musikk"] },
+    { title: "Coco", tags: ["animasjon","familie"] },
+    { title: "Up", tags: ["animasjon","feelgood"] },
+    { title: "Alien", tags: ["sci-fi","skrekk"] },
+    { title: "Blade Runner", tags: ["sci-fi","mørk"] },
+    { title: "Mad Max: Fury Road", tags: ["action","postapokalyptisk"] },
+    { title: "Django Unchained", tags: ["drama","western"] },
+    { title: "The Wolf of Wall Street", tags: ["drama","komedie"] },
+    { title: "Goodfellas", tags: ["krim","drama"] },
+    { title: "The Social Network", tags: ["drama","moderne"] }
+];
+
+// =====================
+// SPØRSMÅL
+// =====================
+const questions = [
+    { text: "Er filmen en actionfilm?", tag: "action" },
+    { text: "Er filmen science fiction?", tag: "sci-fi" },
+    { text: "Er filmen veldig dramatisk?", tag: "drama" },
+    { text: "Er filmen animert?", tag: "animasjon" },
+    { text: "Er filmen romantisk?", tag: "romantikk" },
+    { text: "Er filmen mørk i stemningen?", tag: "mørk" },
+    { text: "Passer filmen for hele familien?", tag: "familie" },
+    { text: "Er filmen fra 90-tallet?", tag: "90s" },
+    { text: "Handler filmen om rommet?", tag: "rom" },
+    { text: "Er filmen veldig kjent / ikonisk?", tag: "klassiker" }
+];
+
+let scores = new Array(movies.length).fill(0);
+let currentQuestion = 0;
+
+document.getElementById("question").innerText = questions[0].text;
+
+function answer(choice) {
+    const tag = questions[currentQuestion].tag;
+
+    movies.forEach((movie, i) => {
+        if (movie.tags.includes(tag)) {
+            if (choice === "ja") scores[i] += 2;
+            if (choice === "kanskje") scores[i] += 1;
+            if (choice === "nei") scores[i] -= 1;
+        }
+    });
+
+    currentQuestion++;
+
+    if (currentQuestion >= questions.length) {
+        guess();
+    } else {
+        document.getElementById("question").innerText =
+            questions[currentQuestion].text;
+    }
+}
+
+function guess() {
+    const max = Math.max(...scores);
+    const movie = movies[scores.indexOf(max)];
+
+    document.getElementById("question").innerHTML =
+        `🎉 Jeg gjetter:<br><strong>${movie.title}</strong><br><br>
+        (${movies.length} kjente IMDb-filmer)`;
+
+    document.getElementById("buttons").innerHTML =
+        '<button class="restart" onclick="location.reload()">Spill igjen</button>';
+}
+</script>
+
+</body>
+</html>
